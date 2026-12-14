@@ -449,6 +449,7 @@ button:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
 .exam-info b{font-size:18px;color:var(--ink)}
 .exam-timer{font-family:var(--font-mono);font-size:20px;font-weight:700;color:var(--blue-deep);background:var(--paper-2);border:1px solid var(--rule);border-radius:9px;padding:5px 14px;letter-spacing:.06em}
 .exam-hud .spacer{flex:1}
+.exam-row{display:contents}
 .sheet{max-width:1180px;margin:0 auto;width:100%;padding:12px 22px 24px;display:flex;flex-wrap:wrap;gap:6px;overflow:auto}
 .sheet button{
   width:34px;height:32px;border-radius:7px;border:1px solid var(--rule);background:#fff;
@@ -980,12 +981,16 @@ img{max-width:100%}
   <section class="view" id="viewExam">
     <div id="examRun">
       <div class="exam-hud">
-        <div class="exam-info">第 <b id="examIdx">1</b> / <span id="examTotal">100</span> 题 · <span id="examType">判断题</span></div>
-        <div class="exam-timer" id="examTimer">90:00</div>
+        <div class="exam-row">
+          <div class="exam-info">第 <b id="examIdx">1</b> / <span id="examTotal">100</span> 题 · <span id="examType">判断题</span></div>
+          <div class="exam-timer" id="examTimer">90:00</div>
+        </div>
         <div class="spacer"></div>
-        <button class="btn btn-flip" id="examPrev">← 上一题</button>
-        <button class="btn btn-next" id="examNext">下一题 →</button>
-        <button class="btn btn-ok" id="examSubmit">交卷</button>
+        <div class="exam-row">
+          <button class="btn btn-flip" id="examPrev">← 上一题</button>
+          <button class="btn btn-next" id="examNext">下一题 →</button>
+          <button class="btn btn-ok" id="examSubmit">交卷</button>
+        </div>
       </div>
       <main class="stage" id="examStage"></main>
       <div class="sheet" id="examSheet"></div>
