@@ -1699,6 +1699,24 @@ function mergePayload(data){
   save();
   return n;
 }
+
+async function copyTextToClipboard(text, box){
+  if(box){ box.value = text; }
+  if(window.isSecureContext && navigator.clipboard && navigator.clipboard.writeText){
+    try{
+      await navigator.clipboard.writeText(text);
+      if(box){ box.focus(); box.select(); }
+      return true;
+    }catch(e){ /* fall through to legacy copy */ }
+  }
+  if(box){
+    box.focus();
+    box.select();
+    try{ box.setSelectionRange(0, box.value.length); }catch(e){}
+    try{ return document.execCommand('copy'); }catch(e){ return false; }
+  }
+  return false;
+}
 async function exportCode(){
   const enc = await encryptObj(exportPayload(true));
   const code = b64encode(JSON.stringify({
@@ -1706,12 +1724,8 @@ async function exportCode(){
     data:enc
   }));
   const box = document.getElementById('codeBox');
-  box.value = code;
-  box.focus(); box.select();
-  let ok = false;
-  try { ok = document.execCommand('copy'); } catch(e){}
-  if(!ok && navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(code); ok = true; }
-  toast(ok ? '进度码已复制，发送到另一台设备粘贴导入即可' : '进度码已生成在下方文本框，请手动复制');
+  const ok = await copyTextToClipboard(code, box);
+  toast(ok ? '进度码已复制，发送到另一台设备粘贴导入即可' : '进度码已生成并选中在下方文本框，请手动复制');
 }
 async function importCode(){
   const box = document.getElementById('codeBox');
@@ -2457,11 +2471,8 @@ async function copyPairLink(){
   const code = b64urlEncode(JSON.stringify(pair));
   const link = location.origin + location.pathname + '#pair=' + code;
   const box = document.getElementById('codeBox');
-  if(box){ box.value = link; }
-  let ok = false;
-  try{ ok = document.execCommand('copy'); }catch(e){}
-  if(!ok && navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(link); ok = true; }
-  toast(ok ? '配对链接已复制 —— 发到新设备打开，输同一个密码就全好了' : '配对链接已生成在下方文本框，请手动复制');
+  const ok = await copyTextToClipboard(link, box);
+  toast(ok ? '配对链接已复制 —— 发到新设备打开，输同一个密码就全好了' : '配对链接已生成并选中在下方文本框，请手动复制');
 }
 async function pastePairCode(){
   const box = document.getElementById('codeBox');
