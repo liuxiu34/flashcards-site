@@ -334,16 +334,16 @@ button:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
 .done .big{font-family:var(--font-mono);font-size:46px;color:var(--green);font-weight:700;line-height:1}
 
 @media (max-width:760px){
-  .toolbar{flex-wrap:nowrap;overflow-x:auto;padding-bottom:8px;scrollbar-width:none}
+  .toolbar{flex-wrap:wrap;overflow:visible;padding-bottom:8px}
   .toolbar::-webkit-scrollbar{display:none}
-  .tabs{flex:1 1 auto;min-width:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;
+  .tabs{flex:1 1 100%;min-width:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;
     scroll-snap-type:x proximity;padding-right:22px;
     -webkit-mask-image:linear-gradient(90deg,#000 0,#000 90%,transparent 100%);
     mask-image:linear-gradient(90deg,#000 0,#000 90%,transparent 100%)}
   .tabs::-webkit-scrollbar{display:none}
   .tabs .tab{scroll-snap-align:start}
-  .shuffle-btn{margin-left:12px;flex:none}
-  .round-pick{display:none}
+  .shuffle-btn{margin-left:auto;flex:none;min-height:38px}
+  .round-pick{display:inline-flex;flex:none}
   .brand h1{font-size:17px}
   .band-inner{padding:11px 15px;gap:12px}
   .gauge .stats{gap:12px}
@@ -961,7 +961,9 @@ img{max-width:100%}
         <select id="roundSize">
           <option value="10">10 题</option>
           <option value="20" selected>20 题</option>
+          <option value="30">30 题</option>
           <option value="50">50 题</option>
+          <option value="100">100 题</option>
           <option value="0">全部</option>
         </select>
       </label>
