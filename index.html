@@ -1338,7 +1338,9 @@ function toggleFav(n){
   updateMeta();
 }
 function ansMissing(q){
-  if(!q || q.type==='判断题' || !q.answerLetter) return false;
+  if(!q) return true;
+  if(q.type==='判断题') return q.answerText!=='正确' && q.answerText!=='错误';
+  if(!q.answerLetter) return true;
   return !(q.options||[]).some(function(o){return o.label===q.answerLetter;});
 }
 function answer(val){
