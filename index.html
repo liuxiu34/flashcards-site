@@ -856,7 +856,7 @@ img{max-width:100%}
           <span class="ico">🎯</span><span class="go">→</span>
           <h3>考试模拟</h3>
           <p>70 道判断 + 30 道单选，90 分钟限时，交卷出成绩与错题解析。</p>
-          <span class="meta"><span>100 题 · 130 分制</span><span>上次 <b id="tileExam">—</b></span></span>
+          <span class="meta"><span>100 题 · 100 分制</span><span>上次 <b id="tileExam">—</b></span></span>
         </button>
         <button class="tile t3" data-go="wrongbook">
           <span class="ico">🔖</span><span class="go">→</span>
@@ -1542,15 +1542,15 @@ function submitExam(auto){
     if(ansMissing(q)){ missing++; return; }
     const right = a && ((q.type==='判断题') ? a===q.answerText : a===q.answerLetter);
     if(!a){ blank++; rec(q.n).w++; rec(q.n).last='wrong'; wrong.push({q:q, pick:a, blank:true}); return; }
-    if(right){ score += (q.type==='判断题'?1:2); rec(q.n).r++; rec(q.n).last='right'; }
+    if(right){ score += 1; rec(q.n).r++; rec(q.n).last='right'; }
     else { rec(q.n).w++; rec(q.n).last='wrong'; wrong.push({q:q, pick:a, blank:false}); }
   });
   save();
-  DB.exam = { score:score, total:130, at:Date.now(), wrong:wrong.map(function(w){return w.q.n;}) };
+  DB.exam = { score:score, total:100, at:Date.now(), wrong:wrong.map(function(w){return w.q.n;}) };
   save();
   const used = Math.floor((Date.now()-ex.start)/1000);
   const mins = Math.floor(used/60), secs = used%60;
-  const rate = Math.round(score/130*100);
+  const rate = score;
   const rows = wrong.map(function(w){
     const q = w.q;
     return '<div class="wb-row" data-q="'+q.n+'"><div class="wb-n"><b>'+q.n+'</b>'+(q.type==='判断题'?'判断':'单选')+'</div>' +
@@ -1561,10 +1561,10 @@ function submitExam(auto){
   document.getElementById('examRun').style.display='none';
   document.getElementById('examResult').innerHTML =
     '<div class="exam-res">' +
-    '<div class="res-top"><div class="res-score">'+score+'<small> / 130</small></div>' +
+    '<div class="res-top"><div class="res-score">'+score+'<small> / 100</small></div>' +
     '<div class="res-detail"><h3>'+(rate>=80?'合格线之上，继续保持':(rate>=60?'勉强过关，错题要回炉':'还没掌握，回头刷基础练习'))+'</h3>' +
     '<p>用时 '+(mins<10?'0':'')+mins+' 分 '+(secs<10?'0':'')+secs+' 秒 · 未作答 '+blank+' 题 · 答错 '+wrong.length+' 题'+(missing?' · 题库缺项不计 '+missing+' 题':'')+'<br>' +
-    '判对 1 分 / 单选 2 分，共 130 分制。错题已自动收进错题集。</p>' +
+    '每题 1 分（判断 70 题 + 单选 30 题），共 100 分制。错题已自动收进错题集。</p>' +
     '<div class="res-actions">' +
       '<button class="btn btn-next" id="examAgain">再考一次</button>' +
       '<button class="btn btn-flip" id="examWrong">只练这次错题</button>' +
