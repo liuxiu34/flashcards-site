@@ -1065,6 +1065,7 @@ const state = {
 
 const FILTERS = [
   {id:'round',  label:'本轮'},
+  {id:'newround', label:'未遇见'},
   {id:'all',    label:'全部'},
   {id:'new',    label:'未作答'},
   {id:'wrong',  label:'待复习'},
@@ -1193,6 +1194,7 @@ function buildPool(){
   let list = QS.filter(function(q){
     const s = peek(q.n);
     if(f==='all') return true;
+    if(f==='newround') return !s.last && !(s.r>0) && !(s.w>0);
     if(f==='new') return !s.last;
     if(f==='wrong') return s.last==='wrong';
     if(f==='ok') return s.last==='right';
@@ -1201,7 +1203,7 @@ function buildPool(){
     if(f==='img') return q.images && q.images.length;
     return true;
   });
-  if(state.filter==='round'){
+  if(state.filter==='round' || state.filter==='newround'){
     list = shuffle(list.slice());
     const size = parseInt(document.getElementById('roundSize').value,10);
     if(size) list = list.slice(0,size);
@@ -1221,7 +1223,7 @@ function renderPractice(){
     const okc = keys.filter(function(k){return state.answers[k].right;}).length;
     const rate = keys.length ? Math.round(okc/keys.length*100) : 0;
     stage.innerHTML =
-      '<div class="done"><div class="big">'+rate+'%</div><h2>这一轮练完了</h2>' +
+      '<div class="done"><div class="big">'+rate+'%</div><h2>'+(state.filter==='newround' && !keys.length ? '全部题目都遇到过了' : '这一轮练完了')+'</h2>' +
       '<p>本轮作答 <b>'+keys.length+'</b> 题，答对 <b>'+okc+'</b> 题。<br>' +
       '累计掌握 <b>'+masteredCount()+'</b> 题，待复习 <b>'+wrongList().length+'</b> 题，收藏 <b>'+favList().length+'</b> 题。</p>' +
       '<button class="btn btn-next" id="againBtn">再来一轮</button></div>';
@@ -1588,6 +1590,7 @@ function updateMeta(){
     document.getElementById('prog').style.width = total?(state.idx/total*100)+'%':'0%';
     const counts = {
       all: QS.length,
+      newround: QS.filter(function(x){const s=peek(x.n); return !s.last && !(s.r>0) && !(s.w>0);}).length,
       new: QS.filter(function(x){return !peek(x.n).last;}).length,
       ok: QS.filter(function(x){return peek(x.n).last==='right';}).length,
       wrong: wrongList().length,
@@ -1598,7 +1601,7 @@ function updateMeta(){
     };
     const tabs = document.getElementById('tabs');
     tabs.innerHTML = FILTERS.map(function(f){
-      const c = f.id==='round' ? (state.filter==='round' ? (state.pool.length||0) : (parseInt(document.getElementById('roundSize').value,10)||QS.length)) : counts[f.id];
+      const c = (f.id==='round' || f.id==='newround') ? (state.filter===f.id ? (state.pool.length||0) : Math.min(parseInt(document.getElementById('roundSize').value,10)||counts[f.id]||QS.length, counts[f.id]==null?QS.length:counts[f.id])) : counts[f.id];
       return '<button class="tab" data-f="'+f.id+'" aria-pressed="'+(state.filter===f.id)+'">'+esc(f.label)+'<span class="cnt">'+c+'</span></button>';
     }).join('');
     Array.prototype.forEach.call(tabs.querySelectorAll('.tab'), function(b){
@@ -1618,8 +1621,8 @@ document.querySelectorAll('.tile').forEach(function(t){
 document.getElementById('btnFlip').onclick = flip;
 document.getElementById('btnPrev').onclick = function(){ go(-1); };
 document.getElementById('btnNext').onclick = function(){ go(1); };
-document.getElementById('shuffle').onclick = function(){ state.filter='round'; startRound(); toast('已重新洗牌'); };
-document.getElementById('roundSize').onchange = function(){ if(state.filter==='round') startRound(); };
+document.getElementById('shuffle').onclick = function(){ if(state.filter!=='newround') state.filter='round'; startRound(); toast('已重新洗牌'); };
+document.getElementById('roundSize').onchange = function(){ if(state.filter==='round' || state.filter==='newround') startRound(); };
 document.getElementById('wbShuffle').onclick = function(){ renderWrongbook(); toast('按最新顺序显示'); };
 document.getElementById('wbPractice').onclick = function(){
   const list = state.wbTab==='wrong' ? wrongList() : favList();
