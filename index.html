@@ -509,6 +509,9 @@ button:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
 }
 .examcard::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:linear-gradient(90deg,var(--amber),#f2b73a)}
 .examcard .face-inner{padding:26px 30px 22px}
+.examcard .qbody{flex:none;padding-top:4px}
+.exam-row{direction:ltr}
+#examPrev{order:1}#examNext{order:2}#examSubmit{order:3}
 @media (max-width:760px){
   .examcard{min-height:360px;max-height:60vh}
   .examcard .face-inner{padding:18px 16px}
@@ -581,7 +584,7 @@ img{max-width:100%}
 @media (max-width:760px){
   /* 用 dvh 修掉移动端地址栏伸缩导致的跳动 */
   .card{height:clamp(400px,54vh,540px);height:clamp(400px,54dvh,540px)}
-  .examcard{min-height:340px;min-height:40dvh;max-height:56vh;max-height:56dvh}
+  .examcard{min-height:0;max-height:none}
   .stage{min-height:0;padding:10px 12px 4px}
 
   /* 触控目标放大到 44px 起步 */
