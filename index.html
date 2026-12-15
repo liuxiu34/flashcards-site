@@ -1473,6 +1473,19 @@ function tickExam(){
     if(left < 300) el.style.color = '#d1392c'; }
   if(left <= 0){ clearInterval(window.__examTimer); submitExam(true); }
 }
+function examPick(v){
+  const ex = state.exam; if(!ex || ex.done) return;
+  const q = ex.list[ex.idx]; if(!q) return;
+  ex.answers[q.n] = v;
+  renderExam();
+  if(ex.idx >= ex.list.length-1){ toast('已是最后一题，检查后点「交卷」'); return; }
+  const from = ex.idx;
+  setTimeout(function(){
+    if(state.view==='exam' && state.exam===ex && !ex.done && ex.idx===from){
+      ex.idx = from+1; renderExam();
+    }
+  }, 380);
+}
 function renderExam(){
   const ex = state.exam; if(!ex) return;
   const q = ex.list[ex.idx];
@@ -1502,7 +1515,7 @@ function renderExam(){
     '<div class="hint"><span class="k">交卷</span> 后统一出成绩与错题解析</div>' +
     '</div></div></div>';
   stage.querySelectorAll('.pick,.judge-btn').forEach(function(b){
-    b.onclick = function(){ const v=b.getAttribute('data-pick')||b.getAttribute('data-judge'); ex.answers[q.n]=v; renderExam(); };
+    b.onclick = function(){ examPick(b.getAttribute('data-pick')||b.getAttribute('data-judge')); };
   });
   // answer sheet
   document.getElementById('examSheet').innerHTML = ex.list.map(function(item,i){
@@ -1643,11 +1656,11 @@ document.addEventListener('keydown', function(e){
     if(k==='ArrowLeft'){ e.preventDefault(); if(ex.idx>0){ex.idx--; renderExam();} return; }
     if(k==='ArrowRight'){ e.preventDefault(); if(ex.idx<ex.list.length-1){ex.idx++; renderExam();} return; }
     if(q.type==='判断题'){
-      if(k==='t'||k==='T'){ e.preventDefault(); ex.answers[q.n]='正确'; renderExam(); }
-      else if(k==='f'||k==='F'){ e.preventDefault(); ex.answers[q.n]='错误'; renderExam(); }
+      if(k==='t'||k==='T'){ e.preventDefault(); examPick('正确'); }
+      else if(k==='f'||k==='F'){ e.preventDefault(); examPick('错误'); }
     }else{
       const up=k.toUpperCase();
-      if('ABCD'.indexOf(up)>=0 && (q.options||[]).some(function(o){return o.label===up;})){ e.preventDefault(); ex.answers[q.n]=up; renderExam(); }
+      if('ABCD'.indexOf(up)>=0 && (q.options||[]).some(function(o){return o.label===up;})){ e.preventDefault(); examPick(up); }
     }
     return;
   }
